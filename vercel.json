@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/deepseek/:path*",
+      "destination": "https://ark.cn-beijing.volces.com/api/v3/:path*"
+    }
+  ]
+}
