@@ -1,5 +1,8 @@
 <template>
   <div class="chat-container">
+     <div class="chat-header">
+      <button @click="clearChat" class="new-chat-btn">新建会话</button>
+    </div>
     <div class="message-list">
       <div v-for="(msg, index) in messages" :key="index" :class="['message', msg.role]">
         {{ msg.content }}
@@ -8,17 +11,40 @@
     
     <div class="input-area">
       <input v-model="inputText" @keyup.enter="sendMessage" placeholder="输入消息..." />
-      <button @click="sendMessage" :v-if="isLoading">发送</button>
+      <button @click="sendMessage" :disabled="isLoading">发送</button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-
+import { ref ,watch,onMounted} from 'vue'
 const messages = ref([])
 const inputText = ref('')
 const isLoading = ref(false)
+
+// 保存消息到 localStorage
+const saveMessages = () => {
+  localStorage.setItem('chat_messages', JSON.stringify(messages.value))
+}
+
+// 监听 messages 的变化，一旦变化就保存
+watch(messages, () => {
+  saveMessages()
+}, { deep: true })  // deep: true 确保能检测到数组内部对象的变化
+
+// 页面加载时读取 localStorage
+onMounted(() => {
+  const saved = localStorage.getItem('chat_messages')
+  if (saved) {
+    messages.value = JSON.parse(saved)
+  }
+})
+
+// 新建会话：清空消息数组，同时清除 localStorage
+const clearChat = () => {
+  messages.value = []
+  localStorage.removeItem('chat_messages')
+}
 
 const sendMessage = async () => {
   if (!inputText.value.trim() || isLoading.value) return
@@ -152,5 +178,21 @@ button {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+}
+.chat-header {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  text-align: right;
+}
+.new-chat-btn {
+  padding: 6px 12px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.new-chat-btn:hover {
+  background-color: #218838;
 }
 </style>
